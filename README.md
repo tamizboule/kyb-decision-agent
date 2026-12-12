@@ -93,6 +93,12 @@ coherence is judged against a typical monthly volume per activity code:
 coherent is 0.5 to 2 times typical, borderline is 2.5 to 4 times,
 incoherent is 6 to 12 times.
 
+![Human review queue](docs/review-queue.png)
+
+The review queue: every case a human must decide, with the reason it is
+there, the cited evidence, and the audit history. Overrides are appended
+to the audit log, never edited in place.
+
 ## Demo
 
 [Watch the recorded demo](demo/kyb-demo.mp4), about 2 minutes 49
