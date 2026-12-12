@@ -186,7 +186,7 @@ python3 src/storage/load_cases.py
 python3 evals/rules_baseline.py
 python3 -m unittest discover -s tests -v
 ANTHROPIC_API_KEY=... python3 evals/agent_eval.py
-python3 src/pipeline.py
+python3 src/pipeline.py           # rules only, no key needed
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run src/ui/app.py
