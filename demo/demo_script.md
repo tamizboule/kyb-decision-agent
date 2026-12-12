@@ -13,7 +13,7 @@ python3 src/storage/load_cases.py
 python3 -m unittest discover -s tests -v
 ```
 
-Say: 100 labelled synthetic cases, dev and holdout split, 30 tests.
+Say: 100 labelled synthetic cases, dev and holdout split, 32 tests.
 The labels exist only to grade the system, decision code never reads
 them, and a test proves it.
 
@@ -52,6 +52,8 @@ trail. Queue reduction is a policy decision the eval can now measure.
 ## Human review queue
 
 ```bash
+python3 src/pipeline.py
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run src/ui/app.py
 ```

@@ -22,8 +22,11 @@ HUMAN_DECISIONS = {"Approve", "Reject", "Request documents"}
 
 def _connect(db_path):
     path = Path(db_path) if db_path else DEFAULT_DB
+    path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
+    from storage.audit import AUDIT_SCHEMA
+    conn.executescript(AUDIT_SCHEMA)
     return conn
 
 

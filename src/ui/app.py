@@ -3,10 +3,10 @@
 Run from the repo root, after loading cases and running an eval so
 the audit log has decisions to review:
 
-    pip install -r requirements.txt
     python3 src/storage/load_cases.py
-    python3 evals/rules_baseline.py
-    ANTHROPIC_API_KEY=... python3 evals/agent_eval.py
+    python3 src/pipeline.py
+    python3 -m venv .venv && source .venv/bin/activate
+    pip install -r requirements.txt
     streamlit run src/ui/app.py
 
 All queue logic lives in review.py and is unit-tested without

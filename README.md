@@ -121,7 +121,7 @@ Built:
   model, token usage, latency, citations, and validation errors.
 - Evals: rules-only baseline plus a rules-plus-agent scorecard
   (accuracy, confusion, human queue reduction, latency, token usage,
-  estimated cost), and 30 unit tests.
+  estimated cost), and 32 unit tests.
 
 Rules baseline, measured on the labelled set: 99 of 100 correct (dev
 69 of 70, holdout 30 of 30), no false Approve, no false Reject. Of 100
@@ -178,6 +178,8 @@ python3 src/storage/load_cases.py
 python3 evals/rules_baseline.py
 python3 -m unittest discover -s tests -v
 ANTHROPIC_API_KEY=... python3 evals/agent_eval.py
+python3 src/pipeline.py
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run src/ui/app.py
 ```
