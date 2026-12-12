@@ -91,8 +91,8 @@ Borderline means 2.5 to 4 times. Incoherent means 6 to 12 times.
 Document list: `articles_of_incorporation`, `proof_of_address`,
 `director_id`, `ubo_declaration`, `bank_statement`, `business_license`.
 
-Note: `documents_expired` is an extra field beyond the prep doc schema,
-added so an expired document is distinguishable from a missing one.
+Note: `documents_expired` is kept separate from `documents_missing`
+so an expired document is distinguishable from a missing one.
 Both force Review, never silent Approve.
 
 ### Signals (`signals`)
