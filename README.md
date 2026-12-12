@@ -8,16 +8,13 @@ remainder, and no silent decisions on risky cases.
 ## Problem
 
 Onboarding a business customer is a regulated decision made from messy
-inputs: company details, directors, documents, countries, activity, and
-expected volumes. The system has to check the facts, score what can be
-scored deterministically, handle the ambiguous remainder, and never
-auto-approve a case that deserves a second look.
-
-The interesting failures are not the clean cases. They are the sanctions
-name-only near match that is not the same person, the higher-risk
-country with an otherwise clean file, the volume that does not fit the
-activity, the expired document. This project is built around those edge
-cases, with a labelled dataset to prove the decision logic works.
+inputs: company details, directors, documents, countries, activity,
+expected volumes. The clean cases are easy. The failures live in the
+edge cases: a sanctions name-only near match that is not the same
+person, a higher-risk country with an otherwise clean file, a volume
+that does not fit the activity, an expired document. This project is
+built around those cases, with a labelled dataset to prove the
+decision logic works.
 
 ## Design principles
 
@@ -44,16 +41,16 @@ The diagram specification is committed at `docs/architecture.json`, and
 the SVG above is the published export, so the design is readable without
 a Lucid account.
 
-| Layer | Choice | Role | Status |
-| --- | --- | --- | --- |
-| Ingestion | JSONL case files, SQLite loader | Loads dossiers and directors into the store | Built |
-| Tools | Company registry mock, sanctions list mock | Fact checking, false positive handling | Built |
-| Risk scorer | Deterministic rules | Documents, volume coherence, country, activity | Built |
-| Decision agent | Rules first, then LLM for ambiguous cases | Structured JSON output, cited reasons | Built |
-| Validator | Schema, reason codes, citation checks | Invalid output routes to a human | Built |
-| Storage | SQLite | Cases, decisions, full audit log | Built |
-| Review UI | Streamlit | Human validation and override | Built |
-| Evals | Python over the labelled 100 case set | Accuracy, confusion, queue size, latency, cost | Built: baseline + agent scorecard |
+| Layer | Choice | Role |
+| --- | --- | --- |
+| Ingestion | JSONL case files, SQLite loader | Loads dossiers and directors into the store |
+| Tools | Company registry mock, sanctions list mock | Fact checking, false positive handling |
+| Risk scorer | Deterministic rules | Documents, volume coherence, country, activity |
+| Decision agent | Rules first, then LLM for ambiguous cases | Structured JSON output, cited reasons |
+| Validator | Schema, reason codes, citation checks | Invalid output routes to a human |
+| Storage | SQLite | Cases, decisions, full audit log |
+| Review UI | Streamlit | Human validation and override |
+| Evals | Python over the labelled 100 case set | Accuracy, confusion, queue size, latency, cost |
 
 ## Dataset
 
@@ -107,30 +104,15 @@ demo/narration.md.
 
 ## Status and roadmap
 
-Built:
-
-- Synthetic dataset: 100 labelled cases, stratified dev/holdout split,
-  data dictionary, deterministic generator.
-- SQLite store: schema and loader, all 100 cases loaded, 195 director
-  rows.
-- Fact-checking tools: company registry mock (exact, partial and
-  mismatch lookups, company status from the registry) and sanctions
-  screening mock (confirmed vs name-only false positives).
-- Deterministic risk scorer: rules with cited evidence per reason code.
-  It never reads labels or dataset signals, only the dossier and tool
-  responses. Review cases split into document chase (only the customer
-  can fix missing or expired documents) and ambiguous (eligible for
-  the LLM agent step).
-- Decision agent for ambiguous cases: structured JSON output with
-  cited evidence, a deterministic validator (schema, reason-code
-  vocabulary, citation checks, no Reject on ambiguous findings alone,
-  no Approve without citations covering every finding), and fallback
-  to human review on anything invalid.
-- Audit log: every rules and final decision written to SQLite with
-  model, token usage, latency, citations, and validation errors.
-- Evals: rules-only baseline plus a rules-plus-agent scorecard
-  (accuracy, confusion, human queue reduction, latency, token usage,
-  estimated cost), and 32 unit tests.
+Built: synthetic dataset with dev/holdout split, SQLite store with
+audit log, registry and sanctions mocks, deterministic risk scorer
+with cited evidence per reason code, LLM decision agent for ambiguous
+cases behind a validator, Streamlit human review queue, eval
+scorecard, 32 unit tests. The scorer never reads labels or dataset
+signals, only the dossier and tool responses, and a test proves it.
+Review cases split into document chase (only the customer can fix
+missing or expired documents) and ambiguous (eligible for the agent
+step).
 
 Rules baseline, measured on the labelled set: 99 of 100 correct (dev
 69 of 70, holdout 30 of 30), no false Approve, no false Reject. Of 100
@@ -147,7 +129,7 @@ it as deprecated for this model):
 - First run: 94 of 100 correct. The agent resolved every name-only
   sanctions match as a false positive, including 6 cases labelled
   Review. Accuracy dropped below the rules baseline while the human
-  queue shrank, the classic over-approval failure.
+  queue shrank, over-approval.
 - Fix: sanctions hits always go to a human, enforced in the validator
   and stated in the prompt, with a regression test.
 - Second run: 98 of 100 correct (dev 68 of 70, holdout 30 of 30), no
@@ -157,19 +139,12 @@ it as deprecated for this model):
   69. Average agent latency about 2.5 seconds, estimated cost about
   $0.007 per agent case at list prices.
 
-Honest read: on this synthetic set the agent barely shrinks the human
+Read: on this synthetic set the agent barely shrinks the human
 queue, because most ambiguous cases are sanctions or borderline
 volume, which policy keeps with humans. Its value so far is triage
 quality, cited rationale on every escalation, and an audit trail, not
 queue reduction. Loosening that means changing policy, not prompting
-harder, and the eval now measures exactly that tradeoff.
-
-- Human review queue: Streamlit UI over the audit log. Cases routed
-  to human review or document chase wait there with the agent
-  rationale and full audit history; a human override appends to the
-  audit log and removes the case from the queue. Queue logic is pure
-  functions, unit-tested without Streamlit. A five minute demo script
-  lives in demo/demo_script.md.
+harder, and the eval measures that tradeoff.
 
 Next, in order:
 
