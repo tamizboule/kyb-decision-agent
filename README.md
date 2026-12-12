@@ -39,21 +39,21 @@ cases, with a labelled dataset to prove the decision logic works.
 
 ![Architecture diagram](docs/architecture.svg)
 
-Editable source: [Lucidchart diagram](https://lucid.app/lucidchart/3b07430f-f3b6-49ea-ba7d-c7643385f43d/view).
+Editable source: [Lucidchart diagram](https://lucid.app/lucidchart/495db00c-87d9-4bce-9d6f-74fe1e3f8153/view).
 The diagram specification is committed at `docs/architecture.json`, and
 the SVG above is the published export, so the design is readable without
 a Lucid account.
 
-| Layer | Choice | Role |
-| --- | --- | --- |
-| Ingestion | JSON dossier loader in Python | Normalizes messy enterprise inputs |
-| Tools | Company registry mock, sanctions list mock | Fact checking, false positive handling |
-| Risk scorer | Deterministic rules | Documents, volume coherence, country, activity |
-| Decision agent | Rules first, then LLM for ambiguous cases | Structured JSON output, cited reasons |
-| Validator | Schema, reason codes, citation checks | Invalid output routes to a human |
-| Storage | SQLite | Cases, decisions, full audit log |
-| Review UI | Streamlit | Human validation and override |
-| Evals | Python over the labelled 100 case set | Accuracy, precision, recall, latency, cost |
+| Layer | Choice | Role | Status |
+| --- | --- | --- | --- |
+| Ingestion | JSON dossier loader in Python | Normalizes messy enterprise inputs | Built |
+| Tools | Company registry mock, sanctions list mock | Fact checking, false positive handling | Built |
+| Risk scorer | Deterministic rules | Documents, volume coherence, country, activity | Built |
+| Decision agent | Rules first, then LLM for ambiguous cases | Structured JSON output, cited reasons | Next |
+| Validator | Schema, reason codes, citation checks | Invalid output routes to a human | Next |
+| Storage | SQLite | Cases, decisions, full audit log | Built: cases |
+| Review UI | Streamlit | Human validation and override | Next |
+| Evals | Python over the labelled 100 case set | Accuracy, precision, recall, latency, cost | Built: rules baseline |
 
 ## Dataset
 
@@ -104,20 +104,32 @@ Built:
   data dictionary, deterministic generator.
 - SQLite store: schema and loader, all 100 cases loaded, 195 director
   rows.
-- Unit tests for the generator (8 tests).
+- Fact-checking tools: company registry mock (exact, partial and
+  mismatch lookups, company status from the registry) and sanctions
+  screening mock (confirmed vs name-only false positives).
+- Deterministic risk scorer: rules with cited evidence per reason code.
+  It never reads labels or dataset signals, only the dossier and tool
+  responses. Review cases split into document chase (only the customer
+  can fix missing or expired documents) and ambiguous (eligible for
+  the LLM agent step).
+- Rules-only baseline eval and 16 unit tests.
+
+Rules baseline, measured on the labelled set: 99 of 100 correct (dev
+69 of 70, holdout 30 of 30), no false Approve, no false Reject. Of 100
+cases, rules auto-decide 69, route 12 to document chase, and leave 19
+ambiguous for the agent step. The single miss is a clean case whose
+director shares a name with a sanctions entry from another case, so
+screening correctly flags a name-only false positive and routes it to
+Review. That is the kind of case the agent step exists to resolve.
 
 Next, in order:
 
-1. Fact-checking tools (registry and sanctions mocks) and the
-   deterministic risk scorer.
-2. Decision agent for ambiguous cases, with structured output,
-   validator, and fallback to human review.
-3. Evals: rules only vs rules plus agent on the labelled set, with a
-   scorecard covering accuracy, precision and recall per class,
-   sanctions false-positive rate, latency, and cost per case.
-4. Streamlit review UI and a short demo recording.
-
-No eval numbers exist yet, and none are claimed here.
+1. Decision agent for ambiguous cases, with structured output,
+   validator, fallback to human review, and audit log wiring.
+2. Full eval scorecard: rules only vs rules plus agent, accuracy,
+   precision and recall per class, sanctions false-positive rate,
+   human queue reduction, latency, and cost per case.
+3. Streamlit review UI and a short demo recording.
 
 ## How to run
 
@@ -126,6 +138,7 @@ From the repo root:
 ```bash
 python3 data/generate_cases.py
 python3 src/storage/load_cases.py
+python3 evals/rules_baseline.py
 python3 -m unittest discover -s tests -v
 ```
 
@@ -147,7 +160,7 @@ sqlite3 data/kyb_cases.db \
 | --- | --- |
 | `data/` | Generator, synthetic cases, data dictionary, holdout split |
 | `docs/` | Architecture diagram (SVG export and Lucid specification), dataset chart |
-| `src/agent/` | Decision agent, prompts, output schema and validator |
+| `src/agent/` | Deterministic risk scorer; decision agent, output schema and validator next |
 | `src/tools/` | Registry mock, sanctions mock, risk scorer |
 | `src/storage/` | Database schema, loader, audit log queries |
 | `src/ui/` | Review app |
