@@ -14,6 +14,12 @@ Guardrails:
 - Reject is not allowed on ambiguous findings alone (a name-only
   sanctions match or borderline volume is never, by itself, a Reject).
   The agent must escalate to Review instead.
+- Approve is not allowed when a name-only sanctions match is among
+  the findings. Sanctions hits always go to a human, however clear
+  the false positive looks. First live eval (2026-12-12) showed the
+  agent resolving every name-only case as a false positive, including
+  cases labelled Review, so this is enforced in code, not just in the
+  prompt.
 """
 
 import json
@@ -89,6 +95,10 @@ def validate_agent_output(raw_text, scorer_result):
         errors.append(
             "Reject on ambiguous findings alone is not allowed, "
             "escalate to Review: %s" % findings)
+    if decision == "Approve" and "NAME_ONLY_SANCTIONS_MATCH" in findings:
+        errors.append(
+            "Approve with a name-only sanctions match is not allowed, "
+            "sanctions hits always go to a human")
 
     rationale = parsed.get("rationale")
     if not isinstance(rationale, str) or not rationale.strip():

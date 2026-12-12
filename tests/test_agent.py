@@ -43,13 +43,26 @@ class AgentTestBase(unittest.TestCase):
         cls.registry = CompanyRegistry.from_cases(cls.all_cases)
         cls.sanctions = SanctionsList.from_cases(cls.all_cases)
 
-    def ambiguous_case(self):
+    def ambiguous_case(self, exclude_name_only=False):
         for case in self.all_cases:
             view = strip_labels(case)
             result = score_case(view, self.registry, self.sanctions)
-            if result["route"] == "ambiguous":
-                return view, result
+            if result["route"] != "ambiguous":
+                continue
+            if (exclude_name_only
+                    and "NAME_ONLY_SANCTIONS_MATCH"
+                    in result["reason_codes"]):
+                continue
+            return view, result
         self.fail("no ambiguous case in dataset")
+
+    def name_only_case(self):
+        for case in self.all_cases:
+            view = strip_labels(case)
+            result = score_case(view, self.registry, self.sanctions)
+            if "NAME_ONLY_SANCTIONS_MATCH" in result["reason_codes"]:
+                return view, result
+        self.fail("no name-only case in dataset")
 
     def auto_case(self):
         for case in self.all_cases:
@@ -62,7 +75,7 @@ class AgentTestBase(unittest.TestCase):
 
 class TestDecisionAgent(AgentTestBase):
     def test_valid_approve_resolves_findings(self):
-        view, scorer = self.ambiguous_case()
+        view, scorer = self.ambiguous_case(exclude_name_only=True)
         findings = [c for c in scorer["reason_codes"]]
         reply = json.dumps({
             "decision": "Approve",
@@ -114,6 +127,18 @@ class TestDecisionAgent(AgentTestBase):
             "reason_codes": ["ACTIVITY_CLARIFIED"],
             "citations": scorer["reason_codes"] + ["MADE_UP_CODE"],
             "rationale": "Citing evidence that does not exist.",
+        })
+        final = decide(view, scorer, StubClient(reply))
+        self.assertEqual(final["decision"], "Review")
+        self.assertEqual(final["source"], "agent_fallback")
+
+    def test_approve_with_name_only_sanctions_blocked(self):
+        view, scorer = self.name_only_case()
+        reply = json.dumps({
+            "decision": "Approve",
+            "reason_codes": ["NAME_ONLY_RESOLVED_FALSE_POSITIVE"],
+            "citations": scorer["reason_codes"],
+            "rationale": "Date of birth and nationality differ.",
         })
         final = decide(view, scorer, StubClient(reply))
         self.assertEqual(final["decision"], "Review")

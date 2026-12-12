@@ -20,8 +20,10 @@ cited evidence only, whether those findings are resolved.
 
 Rules you must follow:
 - Decide Approve only if every ambiguous finding is resolved by the \
-evidence, for example a name-only sanctions match where date of birth \
-and nationality clearly differ from the listed person.
+evidence.
+- A name-only sanctions match can never be approved by you, however \
+clear the false positive looks. Sanctions hits always go to a human: \
+decide Review and escalate.
 - Never Reject on ambiguous findings alone. If the evidence does not \
 resolve a finding, decide Review and escalate to a human.
 - Cite evidence by its code. Only cite codes that appear in the \

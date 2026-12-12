@@ -121,7 +121,7 @@ Built:
   model, token usage, latency, citations, and validation errors.
 - Evals: rules-only baseline plus a rules-plus-agent scorecard
   (accuracy, confusion, human queue reduction, latency, token usage,
-  estimated cost), and 23 unit tests.
+  estimated cost), and 24 unit tests.
 
 Rules baseline, measured on the labelled set: 99 of 100 correct (dev
 69 of 70, holdout 30 of 30), no false Approve, no false Reject. Of 100
@@ -131,15 +131,35 @@ director shares a name with a sanctions entry from another case, so
 screening correctly flags a name-only false positive and routes it to
 Review. That is the kind of case the agent step exists to resolve.
 
-The agent scorecard is built but its numbers are not published yet:
-they need a live model run with an API key, and no number is claimed
-here until that run exists.
+Rules plus agent, measured live on 2026-12-12 with claude-sonnet-5-5
+(19 agent calls, temperature parameter removed after the API rejected
+it as deprecated for this model):
+
+- First run: 94 of 100 correct. The agent resolved every name-only
+  sanctions match as a false positive, including 6 cases labelled
+  Review. Accuracy dropped below the rules baseline while the human
+  queue shrank, the classic over-approval failure.
+- Fix: sanctions hits always go to a human, enforced in the validator
+  and stated in the prompt, with a regression test.
+- Second run: 98 of 100 correct (dev 68 of 70, holdout 30 of 30), no
+  false Reject, 1 false Approve (a higher-risk country case the agent
+  judged acceptable), 1 clean case escalated by the new sanctions
+  policy. Human queue 30 of 100 vs 31 rules-only, auto-decided 70 vs
+  69. Average agent latency about 2.5 seconds, estimated cost about
+  $0.007 per agent case at list prices.
+
+Honest read: on this synthetic set the agent barely shrinks the human
+queue, because most ambiguous cases are sanctions or borderline
+volume, which policy keeps with humans. Its value so far is triage
+quality, cited rationale on every escalation, and an audit trail, not
+queue reduction. Loosening that means changing policy, not prompting
+harder, and the eval now measures exactly that tradeoff.
 
 Next, in order:
 
-1. Live agent eval run and published scorecard: rules only vs rules
-   plus agent, accuracy, human queue reduction, latency, cost.
-2. Streamlit review UI and a short demo recording.
+1. Streamlit review UI and a short demo recording.
+2. Policy experiments measured by the same scorecard, for example
+   which ambiguous classes may ever auto-approve.
 
 ## How to run
 

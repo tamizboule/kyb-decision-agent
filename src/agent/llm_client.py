@@ -13,7 +13,7 @@ import os
 import time
 import urllib.request
 
-DEFAULT_MODEL = "claude-sonnet-4-5"
+DEFAULT_MODEL = "claude-sonnet-5-5"
 API_URL = "https://api.anthropic.com/v1/messages"
 
 
@@ -33,7 +33,6 @@ class AnthropicClient:
         payload = json.dumps({
             "model": self.model,
             "max_tokens": 1024,
-            "temperature": 0,
             "system": system,
             "messages": [{"role": "user", "content": user}],
         }).encode("utf-8")
