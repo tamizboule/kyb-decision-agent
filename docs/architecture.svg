@@ -40,19 +40,19 @@
 <polygon points="1025,195 1130,275 1025,355 920,275" fill="#eef1f5" stroke="#455a64" stroke-width="1.5"/>
 <text x="1025.0" y="272" text-anchor="middle" style="font-size:18px;font-weight:bold" fill="#263238">Clear-cut</text>
 <text x="1025.0" y="292" text-anchor="middle" style="font-size:15px" fill="#263238">case?</text>
-<rect x="905" y="440" width="240" height="130" rx="10" fill="#eef1f5" stroke="#455a64" stroke-width="1.5"/>
+<rect x="905" y="440" width="240" height="130" rx="10" fill="#e6f4ea" stroke="#455a64" stroke-width="1.5"/>
 <text x="1025.0" y="466" text-anchor="middle" style="font-size:18px;font-weight:bold" fill="#263238">LLM agent</text>
 <text x="1025.0" y="485" text-anchor="middle" style="font-size:15px" fill="#263238">Ambiguous cases only.</text>
 <text x="1025.0" y="504" text-anchor="middle" style="font-size:15px" fill="#263238">Structured output, cited</text>
 <text x="1025.0" y="522" text-anchor="middle" style="font-size:15px" fill="#263238">reasons, no free-text</text>
 <text x="1025.0" y="541" text-anchor="middle" style="font-size:15px" fill="#263238">decisions</text>
-<text x="1025.0" y="558" text-anchor="middle" style="font-size:14px;font-style:italic" fill="#263238">next</text>
-<rect x="1190" y="210" width="260" height="130" rx="10" fill="#eef1f5" stroke="#455a64" stroke-width="1.5"/>
+<text x="1025.0" y="558" text-anchor="middle" style="font-size:14px;font-style:italic" fill="#263238">built</text>
+<rect x="1190" y="210" width="260" height="130" rx="10" fill="#e6f4ea" stroke="#455a64" stroke-width="1.5"/>
 <text x="1320.0" y="245" text-anchor="middle" style="font-size:18px;font-weight:bold" fill="#263238">Output validator</text>
 <text x="1320.0" y="265" text-anchor="middle" style="font-size:15px" fill="#263238">Schema, reason codes and</text>
 <text x="1320.0" y="283" text-anchor="middle" style="font-size:15px" fill="#263238">citations checked. Invalid or</text>
 <text x="1320.0" y="302" text-anchor="middle" style="font-size:15px" fill="#263238">uncited output goes to a human</text>
-<text x="1320.0" y="319" text-anchor="middle" style="font-size:14px;font-style:italic" fill="#263238">next</text>
+<text x="1320.0" y="319" text-anchor="middle" style="font-size:14px;font-style:italic" fill="#263238">built</text>
 <rect x="1190" y="440" width="260" height="140" rx="10" fill="#ffffff" stroke="#455a64" stroke-width="1.5"/>
 <text x="1320.0" y="456" text-anchor="middle" style="font-size:18px;font-weight:bold" fill="#263238">Decision</text>
 <text x="1320.0" y="476" text-anchor="middle" style="font-size:16px;font-weight:bold" fill="#263238">Approve clean file, coherent</text>
@@ -79,13 +79,13 @@
 <text x="440.0" y="700" text-anchor="middle" style="font-size:18px;font-weight:bold" fill="#263238">SQLite store</text>
 <text x="440.0" y="719" text-anchor="middle" style="font-size:15px" fill="#263238">Cases, decisions, full</text>
 <text x="440.0" y="737" text-anchor="middle" style="font-size:15px" fill="#263238">audit log</text>
-<text x="440.0" y="755" text-anchor="middle" style="font-size:14px;font-style:italic" fill="#263238">built: 100 cases loaded</text>
+<text x="440.0" y="755" text-anchor="middle" style="font-size:14px;font-style:italic" fill="#263238">built: cases + audit log</text>
 <rect x="620" y="650" width="240" height="120" rx="10" fill="#e6f4ea" stroke="#455a64" stroke-width="1.5"/>
 <text x="740.0" y="671" text-anchor="middle" style="font-size:18px;font-weight:bold" fill="#263238">Evals</text>
 <text x="740.0" y="690" text-anchor="middle" style="font-size:15px" fill="#263238">Rules only vs rules +</text>
 <text x="740.0" y="709" text-anchor="middle" style="font-size:15px" fill="#263238">agent: accuracy,</text>
 <text x="740.0" y="727" text-anchor="middle" style="font-size:15px" fill="#263238">precision/recall, false</text>
 <text x="740.0" y="746" text-anchor="middle" style="font-size:15px" fill="#263238">positives, latency, cost</text>
-<text x="740.0" y="763" text-anchor="middle" style="font-size:14px;font-style:italic" fill="#263238">built: rules baseline 99/100</text>
+<text x="740.0" y="763" text-anchor="middle" style="font-size:14px;font-style:italic" fill="#263238">built: baseline + agent scorecard</text>
 <text x="40" y="842" style="font-size:15px" fill="#263238">Green tint = built. Grey tint = next. Guardrail: never auto-approve a sanctions match or a high-risk case. All data is synthetic.</text>
 </svg>

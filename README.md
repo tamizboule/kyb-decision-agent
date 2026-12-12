@@ -39,7 +39,7 @@ cases, with a labelled dataset to prove the decision logic works.
 
 ![Architecture diagram](docs/architecture.svg)
 
-Editable source: [Lucidchart diagram](https://lucid.app/lucidchart/495db00c-87d9-4bce-9d6f-74fe1e3f8153/view).
+Editable source: [Lucidchart diagram](https://lucid.app/lucidchart/3fb091f1-ce85-447e-9017-d07bd0435a2a/view).
 The diagram specification is committed at `docs/architecture.json`, and
 the SVG above is the published export, so the design is readable without
 a Lucid account.
@@ -49,11 +49,11 @@ a Lucid account.
 | Ingestion | JSON dossier loader in Python | Normalizes messy enterprise inputs | Built |
 | Tools | Company registry mock, sanctions list mock | Fact checking, false positive handling | Built |
 | Risk scorer | Deterministic rules | Documents, volume coherence, country, activity | Built |
-| Decision agent | Rules first, then LLM for ambiguous cases | Structured JSON output, cited reasons | Next |
-| Validator | Schema, reason codes, citation checks | Invalid output routes to a human | Next |
-| Storage | SQLite | Cases, decisions, full audit log | Built: cases |
+| Decision agent | Rules first, then LLM for ambiguous cases | Structured JSON output, cited reasons | Built |
+| Validator | Schema, reason codes, citation checks | Invalid output routes to a human | Built |
+| Storage | SQLite | Cases, decisions, full audit log | Built |
 | Review UI | Streamlit | Human validation and override | Next |
-| Evals | Python over the labelled 100 case set | Accuracy, precision, recall, latency, cost | Built: rules baseline |
+| Evals | Python over the labelled 100 case set | Accuracy, precision, recall, latency, cost | Built: baseline + agent scorecard |
 
 ## Dataset
 
@@ -112,7 +112,16 @@ Built:
   responses. Review cases split into document chase (only the customer
   can fix missing or expired documents) and ambiguous (eligible for
   the LLM agent step).
-- Rules-only baseline eval and 16 unit tests.
+- Decision agent for ambiguous cases: structured JSON output with
+  cited evidence, a deterministic validator (schema, reason-code
+  vocabulary, citation checks, no Reject on ambiguous findings alone,
+  no Approve without citations covering every finding), and fallback
+  to human review on anything invalid.
+- Audit log: every rules and final decision written to SQLite with
+  model, token usage, latency, citations, and validation errors.
+- Evals: rules-only baseline plus a rules-plus-agent scorecard
+  (accuracy, confusion, human queue reduction, latency, token usage,
+  estimated cost), and 23 unit tests.
 
 Rules baseline, measured on the labelled set: 99 of 100 correct (dev
 69 of 70, holdout 30 of 30), no false Approve, no false Reject. Of 100
@@ -122,14 +131,15 @@ director shares a name with a sanctions entry from another case, so
 screening correctly flags a name-only false positive and routes it to
 Review. That is the kind of case the agent step exists to resolve.
 
+The agent scorecard is built but its numbers are not published yet:
+they need a live model run with an API key, and no number is claimed
+here until that run exists.
+
 Next, in order:
 
-1. Decision agent for ambiguous cases, with structured output,
-   validator, fallback to human review, and audit log wiring.
-2. Full eval scorecard: rules only vs rules plus agent, accuracy,
-   precision and recall per class, sanctions false-positive rate,
-   human queue reduction, latency, and cost per case.
-3. Streamlit review UI and a short demo recording.
+1. Live agent eval run and published scorecard: rules only vs rules
+   plus agent, accuracy, human queue reduction, latency, cost.
+2. Streamlit review UI and a short demo recording.
 
 ## How to run
 
@@ -140,6 +150,7 @@ python3 data/generate_cases.py
 python3 src/storage/load_cases.py
 python3 evals/rules_baseline.py
 python3 -m unittest discover -s tests -v
+ANTHROPIC_API_KEY=... python3 evals/agent_eval.py
 ```
 
 The generator writes `data/cases.jsonl`, `data/cases_dev.jsonl`, and
@@ -160,7 +171,7 @@ sqlite3 data/kyb_cases.db \
 | --- | --- |
 | `data/` | Generator, synthetic cases, data dictionary, holdout split |
 | `docs/` | Architecture diagram (SVG export and Lucid specification), dataset chart |
-| `src/agent/` | Deterministic risk scorer; decision agent, output schema and validator next |
+| `src/agent/` | Risk scorer, decision agent, LLM client, output validator |
 | `src/tools/` | Registry mock, sanctions mock, risk scorer |
 | `src/storage/` | Database schema, loader, audit log queries |
 | `src/ui/` | Review app |
