@@ -39,7 +39,7 @@ cases, with a labelled dataset to prove the decision logic works.
 
 ![Architecture diagram](docs/architecture.svg)
 
-Editable source: [Lucidchart diagram](https://lucid.app/lucidchart/3fb091f1-ce85-447e-9017-d07bd0435a2a/view).
+Editable source: [Lucidchart diagram](https://lucid.app/lucidchart/6389e1a3-c95f-41b3-bc14-51cc3476ba9a/view).
 The diagram specification is committed at `docs/architecture.json`, and
 the SVG above is the published export, so the design is readable without
 a Lucid account.
@@ -52,7 +52,7 @@ a Lucid account.
 | Decision agent | Rules first, then LLM for ambiguous cases | Structured JSON output, cited reasons | Built |
 | Validator | Schema, reason codes, citation checks | Invalid output routes to a human | Built |
 | Storage | SQLite | Cases, decisions, full audit log | Built |
-| Review UI | Streamlit | Human validation and override | Next |
+| Review UI | Streamlit | Human validation and override | Built |
 | Evals | Python over the labelled 100 case set | Accuracy, precision, recall, latency, cost | Built: baseline + agent scorecard |
 
 ## Dataset
@@ -121,7 +121,7 @@ Built:
   model, token usage, latency, citations, and validation errors.
 - Evals: rules-only baseline plus a rules-plus-agent scorecard
   (accuracy, confusion, human queue reduction, latency, token usage,
-  estimated cost), and 24 unit tests.
+  estimated cost), and 30 unit tests.
 
 Rules baseline, measured on the labelled set: 99 of 100 correct (dev
 69 of 70, holdout 30 of 30), no false Approve, no false Reject. Of 100
@@ -155,9 +155,16 @@ quality, cited rationale on every escalation, and an audit trail, not
 queue reduction. Loosening that means changing policy, not prompting
 harder, and the eval now measures exactly that tradeoff.
 
+- Human review queue: Streamlit UI over the audit log. Cases routed
+  to human review or document chase wait there with the agent
+  rationale and full audit history; a human override appends to the
+  audit log and removes the case from the queue. Queue logic is pure
+  functions, unit-tested without Streamlit. A five minute demo script
+  lives in demo/demo_script.md.
+
 Next, in order:
 
-1. Streamlit review UI and a short demo recording.
+1. Demo recording from the script.
 2. Policy experiments measured by the same scorecard, for example
    which ambiguous classes may ever auto-approve.
 
@@ -171,6 +178,8 @@ python3 src/storage/load_cases.py
 python3 evals/rules_baseline.py
 python3 -m unittest discover -s tests -v
 ANTHROPIC_API_KEY=... python3 evals/agent_eval.py
+pip install -r requirements.txt
+streamlit run src/ui/app.py
 ```
 
 The generator writes `data/cases.jsonl`, `data/cases_dev.jsonl`, and
@@ -194,9 +203,9 @@ sqlite3 data/kyb_cases.db \
 | `src/agent/` | Risk scorer, decision agent, LLM client, output validator |
 | `src/tools/` | Registry mock, sanctions mock, risk scorer |
 | `src/storage/` | Database schema, loader, audit log queries |
-| `src/ui/` | Review app |
+| `src/ui/` | Review queue logic and Streamlit app |
 | `evals/` | Eval runner and scorecard output |
-| `demo/` | Demo script and recording |
+| `demo/` | Demo script, recording next |
 | `tests/` | Unit tests |
 
 ## Limits

@@ -212,11 +212,11 @@
             "w": 240,
             "h": 120
           },
-          "text": "<span style=\"font-size:13pt\"><b>Human review queue</b></span><br/><span style=\"font-size:11pt\">Streamlit. Validates rejects, risky approvals and overrides</span><br/><span style=\"font-size:10pt\"><i>next</i></span>",
+          "text": "<span style=\"font-size:13pt\"><b>Human review queue</b></span><br/><span style=\"font-size:11pt\">Streamlit. Validates rejects, risky approvals and overrides</span><br/><span style=\"font-size:10pt\"><i>built</i></span>",
           "style": {
             "fill": {
               "type": "color",
-              "color": "#eef1f5"
+              "color": "#e6f4ea"
             },
             "stroke": {
               "color": "#455a64",
@@ -278,7 +278,7 @@
             "w": 1300,
             "h": 32
           },
-          "text": "<span style=\"font-size:11pt\">Green tint = built. Grey tint = next. Guardrail: never auto-approve a sanctions match or a high-risk case. All data is synthetic.</span>"
+          "text": "<span style=\"font-size:11pt\">Green tint = built. Everything on this diagram is built. Guardrail: never auto-approve a sanctions match or a high-risk case. All data is synthetic.</span>"
         }
       ],
       "lines": [

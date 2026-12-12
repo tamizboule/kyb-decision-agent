@@ -68,12 +68,12 @@
 <text x="150.0" y="522" text-anchor="middle" style="font-size:15px" fill="#263238">Reject. Dev 70, holdout</text>
 <text x="150.0" y="541" text-anchor="middle" style="font-size:15px" fill="#263238">30</text>
 <text x="150.0" y="558" text-anchor="middle" style="font-size:14px;font-style:italic" fill="#263238">built</text>
-<rect x="905" y="650" width="240" height="120" rx="10" fill="#eef1f5" stroke="#455a64" stroke-width="1.5"/>
+<rect x="905" y="650" width="240" height="120" rx="10" fill="#e6f4ea" stroke="#455a64" stroke-width="1.5"/>
 <text x="1025.0" y="680" text-anchor="middle" style="font-size:18px;font-weight:bold" fill="#263238">Human review queue</text>
 <text x="1025.0" y="700" text-anchor="middle" style="font-size:15px" fill="#263238">Streamlit. Validates</text>
 <text x="1025.0" y="718" text-anchor="middle" style="font-size:15px" fill="#263238">rejects, risky approvals</text>
 <text x="1025.0" y="737" text-anchor="middle" style="font-size:15px" fill="#263238">and overrides</text>
-<text x="1025.0" y="754" text-anchor="middle" style="font-size:14px;font-style:italic" fill="#263238">next</text>
+<text x="1025.0" y="754" text-anchor="middle" style="font-size:14px;font-style:italic" fill="#263238">built</text>
 <path d="M 320 666 L 320 754 A 120.0 16 0 0 0 560 754 L 560 666" fill="#e6f4ea" stroke="#455a64" stroke-width="1.5"/>
 <ellipse cx="440" cy="666" rx="120.0" ry="16" fill="#e6f4ea" stroke="#455a64" stroke-width="1.5"/>
 <text x="440.0" y="700" text-anchor="middle" style="font-size:18px;font-weight:bold" fill="#263238">SQLite store</text>
@@ -87,5 +87,5 @@
 <text x="740.0" y="727" text-anchor="middle" style="font-size:15px" fill="#263238">precision/recall, false</text>
 <text x="740.0" y="746" text-anchor="middle" style="font-size:15px" fill="#263238">positives, latency, cost</text>
 <text x="740.0" y="763" text-anchor="middle" style="font-size:14px;font-style:italic" fill="#263238">built: baseline + agent scorecard</text>
-<text x="40" y="842" style="font-size:15px" fill="#263238">Green tint = built. Grey tint = next. Guardrail: never auto-approve a sanctions match or a high-risk case. All data is synthetic.</text>
+<text x="40" y="842" style="font-size:15px" fill="#263238">Green tint = built. Everything on this diagram is built. Guardrail: never auto-approve a sanctions match or a high-risk case. All data is synthetic.</text>
 </svg>
