@@ -96,6 +96,15 @@ coherence is judged against a typical monthly volume per activity code:
 coherent is 0.5 to 2 times typical, borderline is 2.5 to 4 times,
 incoherent is 6 to 12 times.
 
+## Demo
+
+[Watch the recorded demo](demo/kyb-demo.mp4), about 2 minutes 49
+seconds, narrated. It walks the design, the dataset, the rules
+baseline, the live agent scorecard including the over-approval
+failure and its guardrail fix, and the human review queue. The
+written script is in demo/demo_script.md and the narration text in
+demo/narration.md.
+
 ## Status and roadmap
 
 Built:
@@ -164,8 +173,7 @@ harder, and the eval now measures exactly that tradeoff.
 
 Next, in order:
 
-1. Demo recording from the script.
-2. Policy experiments measured by the same scorecard, for example
+1. Policy experiments measured by the same scorecard, for example
    which ambiguous classes may ever auto-approve.
 
 ## How to run
@@ -207,7 +215,7 @@ sqlite3 data/kyb_cases.db \
 | `src/storage/` | Database schema, loader, audit log queries |
 | `src/ui/` | Review queue logic and Streamlit app |
 | `evals/` | Eval runner and scorecard output |
-| `demo/` | Demo script, recording next |
+| `demo/` | Recorded demo video, demo script, narration, scene renderer |
 | `tests/` | Unit tests |
 
 ## Limits
