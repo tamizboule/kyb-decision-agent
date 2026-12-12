@@ -1,10 +1,18 @@
-"""Render demo video scenes as 1920x1080 PNGs."""
+"""Render demo video scenes as 1920x1080 PNGs.
+
+Used to produce demo/kyb-demo.mp4. Needs Pillow, PNG exports of
+docs/architecture.svg and docs/dataset.svg saved next to them as
+docs/architecture.png and docs/dataset.png (not committed, the SVGs
+are the source), and captured terminal output in
+demo/scenes/baseline.txt. Output lands in demo/scenes/.
+"""
 
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-OUT = Path.home() / "workspace/kyb-demo-video"
+REPO = Path(__file__).resolve().parent.parent
+OUT = REPO / "demo" / "scenes"
 W, H = 1920, 1080
 BG = (18, 24, 32)
 FG = (236, 240, 244)
@@ -13,9 +21,26 @@ MUTED = (160, 172, 184)
 TERM_BG = (10, 14, 18)
 TERM_FG = (190, 230, 200)
 
-SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-SANS_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+FONT_CANDIDATES = {
+    "sans": ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+             "/System/Library/Fonts/Helvetica.ttc"],
+    "sans_bold": ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                  "/System/Library/Fonts/Helvetica.ttc"],
+    "mono": ["/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+             "/System/Library/Fonts/Menlo.ttc"],
+}
+
+
+def pick_font(kind):
+    for candidate in FONT_CANDIDATES[kind]:
+        if Path(candidate).exists():
+            return candidate
+    raise FileNotFoundError("no font found for " + kind)
+
+
+SANS = pick_font("sans")
+SANS_B = pick_font("sans_bold")
+MONO = pick_font("mono")
 
 
 def font(path, size):
@@ -32,6 +57,7 @@ def canvas(title, subtitle=None):
 
 
 def save(img, name):
+    OUT.mkdir(parents=True, exist_ok=True)
     img.save(OUT / name)
     print("wrote", name)
 
@@ -157,10 +183,10 @@ def main():
     scene_title()
     scene_image("scene2_architecture.png", "Design and flow",
                 "Every box on this diagram is built",
-                OUT / "architecture.png")
+                REPO / "docs" / "architecture.png")
     scene_image("scene3_dataset.png", "Synthetic labelled dataset",
                 "100 cases, dev 70, holdout 30, one mutation per edge case",
-                OUT / "dataset.png")
+                REPO / "docs" / "dataset.png")
     baseline = (OUT / "baseline.txt").read_text()
     scene_terminal("scene4_baseline.png", "Rules baseline",
                    "Deterministic scorer, cited evidence, no labels read",

@@ -46,14 +46,14 @@ a Lucid account.
 
 | Layer | Choice | Role | Status |
 | --- | --- | --- | --- |
-| Ingestion | JSON dossier loader in Python | Normalizes messy enterprise inputs | Built |
+| Ingestion | JSONL case files, SQLite loader | Loads dossiers and directors into the store | Built |
 | Tools | Company registry mock, sanctions list mock | Fact checking, false positive handling | Built |
 | Risk scorer | Deterministic rules | Documents, volume coherence, country, activity | Built |
 | Decision agent | Rules first, then LLM for ambiguous cases | Structured JSON output, cited reasons | Built |
 | Validator | Schema, reason codes, citation checks | Invalid output routes to a human | Built |
 | Storage | SQLite | Cases, decisions, full audit log | Built |
 | Review UI | Streamlit | Human validation and override | Built |
-| Evals | Python over the labelled 100 case set | Accuracy, precision, recall, latency, cost | Built: baseline + agent scorecard |
+| Evals | Python over the labelled 100 case set | Accuracy, confusion, queue size, latency, cost | Built: baseline + agent scorecard |
 
 ## Dataset
 
@@ -138,7 +138,7 @@ cases, rules auto-decide 69, route 12 to document chase, and leave 19
 ambiguous for the agent step. The single miss is a clean case whose
 director shares a name with a sanctions entry from another case, so
 screening correctly flags a name-only false positive and routes it to
-Review. That is the kind of case the agent step exists to resolve.
+Review. Policy now keeps every sanctions hit with a human, so that case stays in Review by design.
 
 Rules plus agent, measured live on 2026-12-12 with claude-sonnet-5-5
 (19 agent calls, temperature parameter removed after the API rejected
@@ -211,7 +211,7 @@ sqlite3 data/kyb_cases.db \
 | `data/` | Generator, synthetic cases, data dictionary, holdout split |
 | `docs/` | Architecture diagram (SVG export and Lucid specification), dataset chart |
 | `src/agent/` | Risk scorer, decision agent, LLM client, output validator |
-| `src/tools/` | Registry mock, sanctions mock, risk scorer |
+| `src/tools/` | Company registry mock, sanctions list mock |
 | `src/storage/` | Database schema, loader, audit log queries |
 | `src/ui/` | Review queue logic and Streamlit app |
 | `evals/` | Eval runner and scorecard output |
@@ -224,3 +224,7 @@ This is a personal project. The data is synthetic, it is not
 production, it is not connected to any employer system, and the volumes
 are small. The higher-risk country list is a demo classification, not a
 real compliance list.
+
+## License
+
+MIT. See LICENSE.
